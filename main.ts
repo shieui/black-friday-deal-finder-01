@@ -9,7 +9,7 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -34,4 +34,54 @@ const dossier = buildDossier(outputDir, {
   app_max_files: 993,
   app_max_bytes: 16777216,
 });
-writeFileSync(join(outputDir, "dossier.json"), dossier);
+const dossierPath = join(outputDir, "dossier.json");
+writeFileSync(dossierPath, dossier);
+
+// Second-pass verification: read the dossier back from disk and confirm
+// it is well-formed before reporting success. Any failure exits non-zero
+// with a clear message instead of silently finishing.
+const fail = (message: string): never => {
+  console.error(`verify: ${message}`);
+  process.exit(1);
+};
+
+if (!existsSync(join(outputDir, "app", "index.html"))) {
+  fail("app/index.html is missing from the output");
+}
+
+let parsed: unknown;
+try {
+  parsed = JSON.parse(readFileSync(dossierPath, "utf8"));
+} catch (err) {
+  fail(`dossier.json does not parse as JSON (${(err as Error).message})`);
+}
+if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) {
+  fail("dossier.json is not a JSON object");
+}
+const doc = parsed as Record<string, unknown>;
+if (typeof doc.schema !== "string" || doc.schema.length === 0) {
+  fail("dossier.json has no schema string");
+}
+if (!Array.isArray(doc.images) || doc.images.length === 0) {
+  fail("dossier.json has no images array");
+}
+if (
+  typeof doc.cover !== "number" ||
+  !Number.isInteger(doc.cover) ||
+  doc.cover < 0 ||
+  doc.cover >= (doc.images as unknown[]).length
+) {
+  fail("dossier.json cover is not a valid index into images");
+}
+if (typeof doc.text !== "string" || doc.text.length === 0) {
+  fail("dossier.json has no text");
+}
+
+const outShotNames = existsSync(outShots) ? readdirSync(outShots) : [];
+if (existsSync(shotsDir)) {
+  if (outShotNames.length < 1 || outShotNames.length > 4) {
+    fail(`screenshots/ holds ${outShotNames.length} images, expected 1-4`);
+  }
+} else if (outShotNames.length !== 0) {
+  fail(`screenshots/ holds ${outShotNames.length} images but no source screenshots/ exists`);
+}
