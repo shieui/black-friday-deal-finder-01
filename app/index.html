@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Deal Radar — Real Black Friday Deals, Checked Today</title>
+<meta name="description" content="37 real Black Friday deals, each price-checked on November 27, 2026 at its store or in a named deals source, with an honest verdict on whether it is really a deal.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="masthead">
+  <div class="wrap">
+    <p class="kicker">Black Friday · November 27, 2026 · Cyber Monday Nov 30</p>
+    <h1>Deal Radar</h1>
+    <p class="tagline">Real Black Friday deals, checked today — with an honest verdict on each one.</p>
+    <div class="stats" id="stats"></div>
+    <p class="method">Every price below was read at its store or in a named deals source on Nov 27, 2026, 09:50 UTC. Each card shows when it was checked, where it was read, and whether the discount is a new low, a strong price, a routine sale, or measured against an inflated list price. Prices can change — confirm at the store before you buy.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section id="list-view" aria-label="Deal finder">
+    <div class="controls" role="search">
+      <input id="search" type="search" placeholder="Search deals, stores, categories…" aria-label="Search deals" autocomplete="off">
+      <select id="filter-category" aria-label="Filter by category"></select>
+      <select id="filter-store" aria-label="Filter by store"></select>
+      <select id="filter-discount" aria-label="Filter by minimum discount">
+        <option value="0">Any discount</option>
+        <option value="20">20% off or more</option>
+        <option value="30">30% off or more</option>
+        <option value="40">40% off or more</option>
+        <option value="50">50% off or more</option>
+      </select>
+      <select id="sort" aria-label="Sort deals">
+        <option value="discount">Best discount first</option>
+        <option value="saving">Biggest saving first</option>
+        <option value="price">Lowest price first</option>
+        <option value="verdict">Best verdict first</option>
+      </select>
+      <button id="clear-filters" type="button">Clear</button>
+    </div>
+    <p id="result-count" class="result-count" aria-live="polite"></p>
+    <div id="deal-list" class="grid"></div>
+  </section>
+  <section id="deal-detail" hidden aria-label="Deal detail"></section>
+</main>
+
+<footer class="wrap">
+  <p>Deal Radar is an independent deal finder. Prices were checked on November 27, 2026, 09:50 UTC and can change or sell out. Store links open the store's own page for the product. This site loads nothing from the network: every file it needs is inside it.</p>
+  <p><a href="#/">All deals</a></p>
+</footer>
+
+<script type="module" src="main.js"></script>
+</body>
+</html>
